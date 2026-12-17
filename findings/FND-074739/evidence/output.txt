@@ -1,0 +1,2 @@
+orig=-1 carry=0 plusL=-1
+SplusL_hex=dcd3b1a6cc8a06270a37cb8c58a503110954acd45bd85acdab99121ceaeedfdf8abb4f80d679c68783a43e8517ee4b5cd03c386d335a946300
