@@ -1,0 +1,10 @@
+# pyca/cryptography 52.0.0-dev1 built from source at 5d57b57252d6d6e49410b0b794c1b2cfa4565d53, OpenSSL 3.5.10, Python 3.13.5
+$ python3 -I poc_public_numbers_range.py
+from_encoded_point(x+p): rejected (Invalid EC key.)
+x+p: ACCEPTED; public_numbers() round-trip equals input: False; equals canonical: True; verifies signature of original key: yes
+   EllipticCurvePrivateNumbers(d, x+p).private_key(): ACCEPTED
+y+p: ACCEPTED; public_numbers() round-trip equals input: False; equals canonical: True; verifies signature of original key: yes
+   EllipticCurvePrivateNumbers(d, y+p).private_key(): ACCEPTED
+x+2p: ACCEPTED; public_numbers() round-trip equals input: False; equals canonical: True; verifies signature of original key: yes
+   EllipticCurvePrivateNumbers(d, x+2p).private_key(): ACCEPTED
+exit status: 1
