@@ -1,0 +1,72 @@
+Pinned source and toolchain
+===========================
+wolfSSL/wolfssl commit: f1bb58b3c66576dd626e5f1537071ca8dddcefec
+wolfcrypt/src/ecc.c blob:      ae953ca896b37bd901d143aa7ea89dac7ff0478a
+wolfcrypt/src/sp_x86_64.c:     2eaf4852657d91eb2efdb0877e894cb27c2d5c7f
+wolfcrypt/src/sp_c32.c:        e2ef5b14387c8f0be84d1a46594bcc872e0b7170
+wolfcrypt/src/sp_arm64.c:      4cde5497e1cfe274745bbcd563bd686ca4b9c418
+C compiler: gcc (Debian 14.2.0-19) 14.2.0
+Host: x86-64 Debian
+
+Build two configurations from the same pinned commit
+====================================================
+EVIDENCE=/tmp/shrincs-fnd-075347/findings/FND-075347/evidence
+gcc -shared -fPIC -O2 "$EVIDENCE/no_net.c" -o /tmp/no_net.so
+
+# Affected SP x86-64 configuration
+cd /tmp/wolfssl-ecc
+./autogen.sh
+./configure --enable-sp=521,asm --enable-sp-asm --enable-ecc \
+  --disable-shared --enable-static --disable-examples --disable-crypttests \
+  CFLAGS='-O2 -g'
+make -j2
+gcc -O0 -g -I. -Iwolfssl "$EVIDENCE/check_key_n_plus_1.c" \
+  src/.libs/libwolfssl.a -lm -o /tmp/fnd-075347-sp
+
+# Generic-math differential control
+cd /tmp/wolfssl-generic
+./autogen.sh
+./configure --enable-ecc --disable-sp --disable-shared --enable-static \
+  --disable-examples --disable-crypttests CFLAGS='-O2 -g'
+make -j2
+gcc -O0 -g -I. -Iwolfssl "$EVIDENCE/check_key_n_plus_1.c" \
+  src/.libs/libwolfssl.a -lm -o /tmp/fnd-075347-generic
+
+The harness imports the standard P-521 generator G as the public key, directly
+sets the public ecc_key structure's private scalar to n+1, marks it as a private
+key, and calls wc_ecc_check_key. It then replaces n+1 with the equivalent
+in-range scalar 1 as a control. Direct structure population is intentional:
+ordinary private-key import APIs separately enforce the scalar range and are
+not claimed to be vulnerable. Network creation and transmission are denied by
+LD_PRELOAD=/tmp/no_net.so for both runs.
+
+SP x86-64 result
+================
+$ LD_PRELOAD=/tmp/no_net.so /tmp/fnd-075347-sp
+import=0
+set_k=0
+check_n_plus_1=0 expected=-216
+check_one=0
+exit=0
+
+Generic-math differential result
+================================
+$ LD_PRELOAD=/tmp/no_net.so /tmp/fnd-075347-generic
+import=0
+set_k=0
+check_n_plus_1=-216 expected=-216
+check_one=0
+exit=0
+
+Mathematical basis
+==================
+For P-521 group order n, n+1 is still a 521-bit integer but is outside the
+required private-scalar interval [1,n-1]. Since [n]G is infinity:
+
+    [n+1]G = [n]G + G = G.
+
+Thus the SP helper's bit-length check passes and its base-multiplication check
+succeeds even though the scalar is invalid. The generic backend explicitly
+compares the scalar with n and returns ECC_PRIV_KEY_E (-216).
+
+No network access, upstream writes, or live key material was used.
