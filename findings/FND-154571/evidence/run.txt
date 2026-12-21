@@ -1,0 +1,24 @@
+=== Mode: python3 (normal) ===
+ctx=255 shrincs_verify(sf): True
+ctx=255 shrincs_verify(sl): True
+ctx=255 slh_dsa_verify(sl): True
+ctx=256 shrincs_sign(sf): Err(error=ContextTooLong())
+ctx=256 shrincs_sign(sl): Err(error=ContextTooLong())
+ctx=256 shrincs_verify(sf): False
+ctx=256 shrincs_verify(sl): False
+slh_dsa_sign(ctx=256): raised AssertionError: 
+slh_dsa_verify(ctx=256, valid_sl_sig): raised AssertionError: 
+slh_dsa_verify(ctx=256, empty_sig): raised AssertionError: 
+=== Mode: python3 -O (optimized) ===
+ctx=255 shrincs_verify(sf): True
+ctx=255 shrincs_verify(sl): True
+ctx=255 slh_dsa_verify(sl): True
+ctx=256 shrincs_sign(sf): Err(error=ContextTooLong())
+ctx=256 shrincs_sign(sl): Err(error=ContextTooLong())
+ctx=256 shrincs_verify(sf): False
+ctx=256 shrincs_verify(sl): False
+slh_dsa_sign(ctx=256): raised OverflowError: int too big to convert
+slh_dsa_verify(ctx=256, valid_sl_sig): raised OverflowError: int too big to convert
+slh_dsa_verify(ctx=256, empty_sig): raised OverflowError: int too big to convert
+=== gen_test_vectors.py ===
+valid_signature_fixtures=6, ctx_lengths=[0, 0, 0, 0, 0, 0], negative_vector_tables=0
