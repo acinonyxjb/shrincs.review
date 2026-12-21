@@ -1,0 +1,9 @@
+blob=414ed01cf03ab909cc4c3e1e248b890a33d9b04b
+FORS_SIGNATURE_SIZE=2240 FORS_DIGEST_SIZE=17 len(fsig17)=2240
+fsig_17B_equals_1B=True
+fsig_17B_equals_19B=True
+pk_valid_2240B_equals_oversized_2244B=True
+pk_valid_2240B_equals_short_1B_md=True
+pk_valid_2240B_equals_over_19B_md=True
+pk_empty_0B_sig=976ff0623f494649e05facbc17901b7d
+pk_short_2239B_sig=30adbcef0d47c7c8ddc82bcdbc1144cd
